@@ -1,3 +1,4 @@
+[hidden]{display:none!important}
 .top{background:var(--y);padding:26px 0 24px}.top>div{max-width:1080px;margin:0 auto;padding:0 18px;display:flex;gap:20px;align-items:center}.top h1{margin-bottom:6px}.top p{margin:0}.top .vil{width:150px;flex:none;margin-left:auto}
 .vil{display:block;width:100%;height:auto}.vil .f *{fill:#fff}.vil .f .k{fill:#1f2a44}.vil .f .l{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.mode{font:inherit;text-align:left;border:2px solid var(--ink);border-radius:18px;background:#fff;color:var(--ink);padding:26px 24px;cursor:pointer;text-decoration:none;display:flex;flex-direction:column;justify-content:flex-start}.mode b{display:block;font:400 34px/1.2 'Do Hyeon','Noto Sans KR',sans-serif;margin-bottom:8px}.mode:hover{background:var(--soft)}.mode.pri{background:var(--b);border-color:var(--b);color:#fff}.mode.pri:hover{background:#173f95}
