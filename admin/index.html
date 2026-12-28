@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>맞춤법 선생님 화면</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../shared/style.css?v=1">
+<link rel="stylesheet" href="../spelling.css?v=1">
+<style>
+.ros{display:grid;grid-template-columns:minmax(80px,1fr) minmax(100px,1fr) auto;gap:10px 14px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}@media(max-width:640px){.ros{grid-template-columns:1fr 1fr}.ros .row{grid-column:1/-1}}
+.code{font:400 clamp(110px,26vw,300px)/1 'Do Hyeon',sans-serif;color:var(--b);letter-spacing:.06em;margin:0}
+.lobby{display:grid;grid-template-columns:auto minmax(0,1fr);gap:40px;align-items:start}.come{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.come span{border:2px solid var(--ink);border-radius:12px;padding:6px 16px;font-size:22px;font-weight:700;background:var(--y)}
+.board{padding:26px 40px 40px;min-height:100vh;box-sizing:border-box}.board .qs{font-size:clamp(34px,5.4vw,78px);line-height:1.5}.board .bo{display:flex;gap:24px;flex-wrap:wrap}.board .bo span{border:4px solid var(--ink);border-radius:18px;padding:12px 40px;font-size:clamp(30px,4.6vw,64px);font-weight:700}
+.board .fb{padding:26px 32px}.board .fb p{font-size:clamp(20px,2.4vw,34px)}.board .fb .fs{font-size:clamp(28px,4.4vw,60px);line-height:1.4}.board .meter{height:22px;border-radius:11px}.board .qt{font-size:36px}
+.pod{display:grid;gap:14px;max-width:900px}.pod div{display:flex;gap:24px;align-items:center;border-radius:20px;padding:16px 28px;border:3px solid var(--ink);font-size:clamp(24px,3vw,40px);font-weight:700}.pod b{font:400 clamp(40px,6vw,80px)/1 'Do Hyeon',sans-serif;min-width:1.8em}.pod .r1{background:var(--y)}.pod small{font-size:.6em;font-weight:400;margin-left:auto;white-space:nowrap}.pod .gr{background:#e5f4ec;border-color:#138a6b}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:15px;color:#525c73}td.n{white-space:nowrap}.tw{overflow-x:auto}
+.barrow{display:grid;grid-template-columns:minmax(110px,170px) minmax(0,1fr) 60px;gap:12px;align-items:center;padding:6px 0}
+@media(max-width:800px){.lobby{grid-template-columns:minmax(0,1fr);gap:18px}.board{padding:18px}}
+</style></head><body>
+<div class="bar"><b>맞춤법 선생님 화면</b><a href="../">첫 화면</a><button class="btn sm" id="out" hidden>로그아웃</button></div>
+<main id="m"><p>여는 중이에요…</p></main>
+<script type="module" src="./host.js?v=1"></script></body></html>
