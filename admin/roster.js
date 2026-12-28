@@ -1,6 +1,6 @@
 // 선생님 화면: 명단(직접 적기, 엑셀)과 설정(백업, 새 학년도, 지우기, 설치 점검)
-import { $, esc, A, F, db, at, firebaseConfig, initializeApp, keyOf, cleanName, mailOf, passOf, toast, ask, errMsg } from '../shared/app.js?v=1';
-import { readXlsx, rosterFrom } from '../shared/xlsx.js?v=1';
+import { $, esc, A, F, db, at, firebaseConfig, initializeApp, keyOf, cleanName, mailOf, passOf, toast, ask, errMsg } from '../shared/app.js?v=2';
+import { readXlsx, rosterFrom } from '../shared/xlsx.js?v=2';
 const run = fn => async (...a) => { try { await fn(...a); } catch (x) { console.error(x); toast(errMsg(x), true); } };
 const INTRO = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8'];
 let msg = '', busy = false;
@@ -11,7 +11,7 @@ export function roster(m, S, { refresh, home }) {
   function show() {
     m.innerHTML = `<div id="rosterview"><div class="row" style="margin-bottom:14px"><h1 class="grow">명단</h1><button class="btn sm" id="bk">돌아가기</button></div>
       <p>학생은 첫 화면에서 자기 이름을 눌러 들어와요. 이름과 비번은 '우리 선생님을 소개합니다' 앱과 같이 써요.</p>
-      <div class="card"><h2>엑셀로 넣기</h2><p style="margin-top:8px">기준 엑셀에 이름을 채워 올리면 바로 들어가요. 이미 있는 학생의 기록과 비번은 그대로예요.</p><div class="row"><a class="btn" href="./roster.xlsx?v=1" download="명단_기준.xlsx">기준 엑셀 받기</a><button class="btn pri" id="xup" ${busy ? 'disabled' : ''}>엑셀 올리기</button><input type="file" id="xf" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div><p id="xmsg" role="status" style="margin:12px 0 0" class="${msg ? 'warn' : ''}">${esc(msg || (busy ? '명단을 넣는 중이에요…' : ''))}</p></div>
+      <div class="card"><h2>엑셀로 넣기</h2><p style="margin-top:8px">기준 엑셀에 이름을 채워 올리면 바로 들어가요. 이미 있는 학생의 기록과 비번은 그대로예요.</p><div class="row"><a class="btn" href="./roster.xlsx?v=2" download="명단_기준.xlsx">기준 엑셀 받기</a><button class="btn pri" id="xup" ${busy ? 'disabled' : ''}>엑셀 올리기</button><input type="file" id="xf" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div><p id="xmsg" role="status" style="margin:12px 0 0" class="${msg ? 'warn' : ''}">${esc(msg || (busy ? '명단을 넣는 중이에요…' : ''))}</p></div>
       <div class="card"><h2>직접 적어 넣기</h2><p style="margin-top:8px">한 줄에 한 명씩 적어요. 이름이 같으면 뒤에 번호를 붙여요. 예: 김하늘3</p><textarea id="names" rows="5" aria-label="학생 이름"></textarea><div class="row" style="margin-top:12px"><button class="btn pri" id="add">명단에 넣기</button></div></div>
       <h2 style="margin:26px 0 10px">${S.roster.length}명</h2>${S.roster.map(p => `<div class="ros"><b>${esc(p.name)}</b><span class="mut">${p.joined ? '비번 만듦' : '아직 안 들어옴'}</span><div class="row"><button class="btn sm" data-reset="${p.key}" ${p.joined ? '' : 'disabled'}>비번 초기화</button><button class="btn sm" data-del="${p.key}">빼기</button></div></div>`).join('')}</div>`;
     $('#bk').onclick = home;

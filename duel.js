@@ -1,6 +1,6 @@
 // 대결: 전자칠판에서 두 편이 하는 퀴즈 줄다리기. 문제는 고르기만 나와요
-import { $, esc, toast } from './shared/app.js?v=1';
-import { W, Q, RANGE, gamePool, markUsed, opts, optText, blankHTML, goodHTML, missHTML, shuffle } from './core.js?v=1';
+import { $, esc, toast } from './shared/app.js?v=2';
+import { W, Q, RANGE, gamePool, markUsed, opts, optText, blankHTML, goodHTML, missHTML, shuffle } from './core.js?v=2';
 const WIN = 7, NAMES = ['청팀', '홍팀'];
 // t: 선생님이 열었을 때만 있음 { roster, spell(기록), hard, save(결과), card(학생, 장수) }
 export function duel(box, { exit, t = null }) {

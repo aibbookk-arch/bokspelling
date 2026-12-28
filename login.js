@@ -1,6 +1,6 @@
 // 첫 화면: 학생은 이름을 골라 비번으로, 선생님은 구글로 들어감
-import { $, esc, A, F, auth, at, ready, mailOf, passOf, local, toast, errMsg } from './shared/app.js?v=1';
-import { villain } from './core.js?v=1';
+import { $, esc, A, F, auth, at, ready, mailOf, passOf, local, toast, errMsg } from './shared/app.js?v=2';
+import { villain } from './core.js?v=2';
 export function gate(top, m, done) {
   let now;
   top.innerHTML = `<div class="top first"><div><div class="grow"><h1>맞춤법 빌런 잡기</h1><p>헷갈리는 말 80개를 잡아 봐요.</p><div id="login"></div></div>${villain(0)}</div></div>`;
