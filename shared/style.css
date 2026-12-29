@@ -41,3 +41,4 @@ dialog{border:0;border-radius:18px;padding:26px;max-width:min(480px,92vw);color:
 @media print{@page{size:A4;margin:10mm}body{font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}body.printing>*:not(#print){display:none!important}body.printing #print{display:block;position:static}
 .pg{break-after:page}.pg:last-child{break-after:auto}.pg section{break-inside:avoid;margin-bottom:10px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.seat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.seat select{width:100%}

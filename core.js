@@ -1,6 +1,6 @@
 // 맞춤법: 자료 읽기, 문제 만들기, 문제 화면. 혼자 학습·대결·랭킹전이 함께 써요
-import { WORDS, TEXTS } from './data.js?v=2';
-import { $, esc } from './shared/app.js?v=2';
+import { WORDS, TEXTS } from './data.js?v=3';
+import { $, esc } from './shared/app.js?v=3';
 
 /* ---------- 자료 ---------- */
 export const W = [];

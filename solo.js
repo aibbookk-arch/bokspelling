@@ -1,9 +1,9 @@
 // 학생 화면: 혼자 학습, 랭킹전 들어가기, 대결 해 보기
-import { $, esc, A, F, auth, at, ready, me, whenAuth, local, toast, ask, errMsg } from './shared/app.js?v=2';
-import { W, T, Q, STAGE, LV, wordsOf, shuffle, today, isGap, askQ, fbHTML, grade, typedOk, exHTML, villain } from './core.js?v=2';
-import { joinRank } from './rank.js?v=2';
-import { duel } from './duel.js?v=2';
-import { gate } from './login.js?v=2';
+import { $, esc, A, F, auth, at, ready, me, whenAuth, local, toast, ask, errMsg } from './shared/app.js?v=3';
+import { W, T, Q, STAGE, LV, wordsOf, shuffle, today, isGap, askQ, fbHTML, grade, typedOk, exHTML, villain } from './core.js?v=3';
+import { joinRank } from './rank.js?v=3';
+import { duel } from './duel.js?v=3';
+import { gate } from './login.js?v=3';
 const m = $('#m'), top = $('#top');
 let who = null, ref = null, name = '', S = null, delta = 0, key = 'spell:guest', busy = false;
 const fresh = () => ({ lv: {}, w: {}, t: {}, boss: {}, n: 0, ok: 0, v10: 0, start: 0 });
@@ -46,7 +46,11 @@ export const useCard = () => { if (cards() > 0) { S.cards = cards() - 1; delta--
     await load(); $('#who').textContent = name || '그냥 해 보기'; $('#out').hidden = false; if (!who) $('#out').textContent = '첫 화면';
     $('#out').onclick = async () => { if (who) { await A.signOut(auth); local.del('name'); } local.del('spell:try'); history.replaceState(null, '', './'); location.reload(); };
     addEventListener('hashchange', route); route();
-  } catch (x) { console.error(x); m.innerHTML = '<h1>열지 못했어요</h1><p style="margin:12px 0">인터넷을 확인하고 다시 열어 주세요.</p><button class="btn pri" onclick="location.reload()">다시 열기</button>'; toast(errMsg(x), true); }
+  } catch (x) {
+    console.error(x);
+    // 선생님이 비번을 초기화했거나 명단에서 뺀 학생
+    if (x.code === 'permission-denied' && who) { await A.signOut(auth); toast('다시 들어와 주세요. 비번이 초기화됐으면 새로 만들어요.'); return setTimeout(() => location.reload(), 1800); }
+    m.innerHTML = '<h1>열지 못했어요</h1><p style="margin:12px 0">인터넷을 확인하고 다시 열어 주세요.</p><button class="btn pri" onclick="location.reload()">다시 열기</button>'; toast(errMsg(x), true); }
 })();
 function go(h) { if (location.hash === h || (!location.hash && !h)) route(); else if (h) location.hash = h; else { history.pushState(null, '', location.pathname); route(); } }
 let leave = null;

@@ -1,6 +1,6 @@
 // 대결: 전자칠판에서 두 편이 하는 퀴즈 줄다리기. 문제는 고르기만 나와요
-import { $, esc, toast } from './shared/app.js?v=2';
-import { W, Q, RANGE, gamePool, markUsed, opts, optText, blankHTML, goodHTML, missHTML, shuffle } from './core.js?v=2';
+import { $, esc, toast } from './shared/app.js?v=3';
+import { W, Q, RANGE, gamePool, markUsed, opts, optText, blankHTML, goodHTML, missHTML, shuffle } from './core.js?v=3';
 const WIN = 7, NAMES = ['청팀', '홍팀'];
 // t: 선생님이 열었을 때만 있음 { roster, spell(기록), hard, save(결과), card(학생, 장수) }
 export function duel(box, { exit, t = null }) {
@@ -10,7 +10,7 @@ export function duel(box, { exit, t = null }) {
   function setup() {
     stop(); document.body.classList.remove('full'); box.className = '';
     const seg = (id, L, v) => `<div class="row" data-s="${id}">${L.map(([k, n]) => `<button class="btn sm ${String(v) === String(k) ? 'on' : ''}" data-v="${k}">${n}</button>`).join('')}</div>`;
-    const sel = i => `<select data-w="${i}" aria-label="${i ? '오른쪽' : '왼쪽'} 학생"><option value="">학생 고르기</option>${t.roster.map(p => `<option value="${p.key}" ${P.who[i] === p.key ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>`;
+    const sel = i => `<select data-w="${i}" aria-label="${i ? '오른쪽' : '왼쪽'} 학생"><option value="">학생 고르기</option>${t.roster.map(p => `<option value="${p.key}" ${P.who[i] === p.key ? 'selected' : ''}>${p.n}번 ${esc(p.name)}</option>`).join('')}</select>`;
     box.innerHTML = `<div class="row" style="margin-bottom:14px"><h1 class="grow">대결</h1><button class="btn sm" id="dx">돌아가기</button></div><p>맞히면 줄이 우리 편으로 와요. ${WIN}칸을 먼저 당기거나, 시간이 끝났을 때 더 당긴 쪽이 이겨요.</p>
       <div class="card">${t ? `<h3>누가 할까요?</h3>${seg('mode', [['one', '1:1'], ['team', '청홍 릴레이']], P.mode)}${P.mode === 'one' ? `<div class="row" style="margin-top:14px">${sel(0)}<b>대</b>${sel(1)}<button class="btn sm" id="draw">뽑기</button></div>` : `<div class="row" style="margin-top:14px">${seg('split', [['odd', '홀짝 번호'], ['mix', '섞기']], P.split || 'odd')}</div><p class="mut" style="margin:10px 0 0">한 명이 한 문제씩 풀고 맨 뒤로 가요. 다음 차례 이름이 화면에 나와요.</p>`}` : '<p>왼쪽과 오른쪽에 한 명씩, 또는 두 줄로 서서 해요. 기록은 남지 않아요.</p>'}
       <h3 style="margin-top:22px">어디에서 낼까요?</h3>${seg('range', [...RANGE, ...(t?.hard.length >= 5 ? [['x', '우리 반이 많이 틀린 말']] : [])], P.range)}
@@ -20,11 +20,11 @@ export function duel(box, { exit, t = null }) {
     $('#dx').onclick = exit;
     box.querySelectorAll('[data-s]').forEach(s => s.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { const v = b.dataset.v; P[s.dataset.s] = s.dataset.s === 'min' ? +v : s.dataset.s === 'turn' ? !!v : v; setup(); }));
     box.querySelectorAll('[data-w]').forEach(s => s.onchange = () => { P.who[+s.dataset.w] = s.value; });
-    if ($('#draw')) $('#draw').onclick = () => { if (t.roster.length < 2) return toast('명단에 두 명이 넘어야 해요', true); P.who = shuffle(t.roster).slice(0, 2).map(p => p.key); setup(); };
+    if ($('#draw')) $('#draw').onclick = () => { if (t.roster.length < 2) return toast('등록한 학생이 두 명은 있어야 해요', true); P.who = shuffle(t.roster).slice(0, 2).map(p => p.key); setup(); };
     $('#ds').onclick = () => {
       if (P.mode === 'one' && (!P.who[0] || !P.who[1] || P.who[0] === P.who[1])) return toast('서로 다른 두 학생을 골라 주세요', true);
       if (P.mode === 'team') {
-        if (t.roster.length < 2) return toast('명단에 두 명이 넘어야 해요', true);
+        if (t.roster.length < 2) return toast('등록한 학생이 두 명은 있어야 해요', true);
         const L = P.split === 'mix' ? shuffle(t.roster) : t.roster; P.team = [L.filter((_, i) => i % 2 === 0), L.filter((_, i) => i % 2)].map(x => x.map(p => p.key));
       }
       count();

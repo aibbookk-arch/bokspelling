@@ -5,7 +5,7 @@ import * as A from '../lib/firebase-auth.js';
 import * as F from '../lib/firebase-firestore.js';
 export { A, F, firebaseConfig, initializeApp };
 
-export const VERSION = 2;
+export const VERSION = 3;
 export const ready = !!firebaseConfig.apiKey;
 export const $ = (s, r = document) => r.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -26,6 +26,8 @@ export const at = {
   year: y => F.doc(db, `years/${y}`),
   roster: y => F.collection(db, `years/${y}/roster`),
   person: (y, k) => F.doc(db, `years/${y}/roster/${k}`),
+  slots: y => F.collection(db, `years/${y}/slots`),
+  slot: (y, k) => F.doc(db, `years/${y}/slots/${k}`),       // 번호마다 비번을 만들었는지만 적어 둠. 이름은 없음
   answers: y => F.collection(db, `years/${y}/answers`),
   answer: (y, k, q) => F.doc(db, `years/${y}/answers/${k}_${q}`),
   shared: y => F.doc(db, `years/${y}/shared/all`),
@@ -43,12 +45,18 @@ export const at = {
   game: (y, i) => F.doc(db, `years/${y}/games/${i}`)
 };
 
-/* ---------- 이름과 비번 ---------- */
+/* ---------- 학년, 반, 번호 ---------- */
 export const cleanName = n => String(n || '').normalize('NFC').replace(/\s+/g, '');
-export async function keyOf(name) {
-  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('bokclass:' + cleanName(name)));
-  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 20);
+// 학생 열쇠: 0 열다섯 개 + 학년 1자리 + 반 2자리 + 번호 2자리. 규칙(firestore.rules)의 seatKey와 같아야 함
+export const keyOf = (g, c, n) => '0'.repeat(15) + g + String(c).padStart(2, '0') + String(n).padStart(2, '0');
+export const clsOf = p => `${p.g}-${p.c}`, clsName = k => k ? k.replace('-', '학년 ') + '반' : '전체';
+export const seatOrder = (a, b) => a.g - b.g || a.c - b.c || a.n - b.n;
+// 선생님 화면에서 볼 반. 등록한 반이 하나면 그 반, 여럿이면 고른 반을 기억함
+export function classView(all) {
+  const list = [...new Set([...all].sort(seatOrder).map(clsOf))], saved = local.get('cls'), cur = list.length === 1 ? list[0] : list.includes(saved) ? saved : '';
+  return { list, cur, roster: all.filter(p => !cur || clsOf(p) === cur).sort(seatOrder), html: list.length > 1 ? `<select data-cls aria-label="볼 반"><option value="">전체 반</option>${list.map(k => `<option value="${k}" ${k === cur ? 'selected' : ''}>${clsName(k)}</option>`).join('')}</select>` : '' };
 }
+export const onClass = (box, fn) => { const s = $('[data-cls]', box); if (s) s.onchange = () => { local.set('cls', s.value); fn(); }; };
 export const mailOf = (key, y, gen) => `${key}-${y}-${gen}@bokclass.app`;
 export const passOf = pin => `${pin}-bokclass`;
 export function me() {                       // 지금 로그인한 학생
@@ -83,6 +91,15 @@ export function ask(msg, { ok = '네', no = '아니요', danger = false, type = 
       if (d.returnValue === 'ok' && !typed) toast('글자가 달라서 멈췄어요', true);
       d.remove(); res(yes);
     });
+  });
+}
+export function askText(msg, value) {
+  return new Promise(res => {
+    const d = document.createElement('dialog');
+    d.innerHTML = `<form method="dialog"><label for="ask-t" style="margin-top:0">${esc(msg)}</label><input id="ask-t" maxlength="20" autocomplete="off" value="${esc(value)}"><div class="row end"><button value="no" class="btn" formnovalidate>취소</button><button value="ok" class="btn pri">저장</button></div></form>`;
+    document.body.append(d); d.showModal(); const i = $('input', d); i.select();
+    i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); d.close('ok'); } };
+    d.addEventListener('close', () => { const v = d.returnValue === 'ok' ? cleanName(i.value) : null; d.remove(); res(v); });
   });
 }
 export function errMsg(e) {

@@ -1,13 +1,13 @@
 // 맞춤법 선생님 화면: 대결 열기, 랭킹전 열기, 학생 기록
-import { $, esc, A, F, auth, db, at, ready, whenAuth, toast, ask, errMsg } from '../shared/app.js?v=2';
-import { W, T, RANGE, LV, gamePool, markUsed, isGap, Q, grade, tokens, TITLE, blankHTML, optText, opts, fbHTML, missHTML, wordsOf } from '../core.js?v=2';
-import { duel } from '../duel.js?v=2';
-import { roster, settings } from './roster.js?v=2';
-const m = $('#m'), S = { roster: [], spell: {}, games: [], hard: [] };
+import { $, esc, A, F, auth, db, at, ready, whenAuth, toast, ask, errMsg, classView, onClass } from '../shared/app.js?v=3';
+import { W, T, RANGE, LV, gamePool, markUsed, isGap, Q, grade, tokens, TITLE, blankHTML, optText, opts, fbHTML, missHTML, wordsOf } from '../core.js?v=3';
+import { duel } from '../duel.js?v=3';
+import { roster, settings } from './roster.js?v=3';
+const m = $('#m'), S = { all: [], roster: [], slots: {}, view: { cur: '', html: '' }, spell: {}, games: [], hard: [] };
 const run = fn => async (...a) => { try { await fn(...a); } catch (x) { console.error(x); toast(errMsg(x), true); } };
 let leave = null, offs = [], tick = null;
 const clean = () => { leave?.(); leave = null; offs.forEach(f => f()); offs = []; clearInterval(tick); m.className = ''; document.body.classList.remove('full'); scrollTo(0, 0); };
-const nameOf = k => S.roster.find(p => p.key === k)?.name || '(명단에 없음)';
+const nameOf = k => S.all.find(p => p.key === k)?.name || '(명단에 없음)';
 const rangeName = r => r === 'x' ? '우리 반이 많이 틀린 말' : RANGE.find(x => x[0] === String(r))?.[1] || '';
 const day = t => { const d = t?.toDate ? t.toDate() : new Date(t || 0); return +d ? `${d.getMonth() + 1}월 ${d.getDate()}일` : ''; };
 
@@ -26,12 +26,12 @@ const start = run(async () => {
   S.y = now.year; $('#out').hidden = false; $('#out').onclick = async () => { await A.signOut(auth); location.href = '../'; }; await refresh(); home();
 });
 async function refresh() {
-  const [r, s, g] = await Promise.all([F.getDocs(at.roster(S.y)), F.getDocs(at.spells(S.y)), F.getDocs(at.games(S.y))]);
-  S.roster = r.docs.map(d => ({ key: d.id, ...d.data() })).sort((a, b) => a.n - b.n);
+  const [r, s, g, l] = await Promise.all([F.getDocs(at.roster(S.y)), F.getDocs(at.spells(S.y)), F.getDocs(at.games(S.y)), F.getDocs(at.slots(S.y))]);
+  S.all = r.docs.map(d => ({ key: d.id, ...d.data() })); S.view = classView(S.all); S.roster = S.view.roster; S.slots = Object.fromEntries(l.docs.map(d => [d.id, d.data()]));
   S.spell = Object.fromEntries(s.docs.map(d => [d.id, d.data()]));
   S.games = g.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => b.id - a.id);
   // 반 전체가 틀린 횟수: 혼자 학습과 대결 기록을 더함 (랭킹전에서 틀린 말은 학생 기록에 이미 들어감)
-  const c = {}; Object.values(S.spell).forEach(d => Object.entries(d.w || {}).forEach(([i, x]) => { if (x.x) c[i] = (c[i] || 0) + x.x; }));
+  const c = {}; S.roster.map(p => S.spell[p.key]).filter(Boolean).forEach(d => Object.entries(d.w || {}).forEach(([i, x]) => { if (x.x) c[i] = (c[i] || 0) + x.x; }));
   S.games.filter(g => g.kind === 'duel').forEach(g => Object.entries(g.miss || {}).forEach(([i, n]) => c[i] = (c[i] || 0) + n));
   S.miss = Object.entries(c).map(([i, n]) => [+i, n]).sort((a, b) => b[1] - a[1]); S.hard = S.miss.slice(0, 20).map(x => x[0]);
 }
@@ -40,11 +40,12 @@ async function refresh() {
 const home = run(async () => {
   clean(); const old = (await F.getDoc(at.rank(S.y))).data();
   m.innerHTML = `${old ? `<div class="card now"><div class="grow"><h2>하던 랭킹전이 있어요</h2><p>접속 번호 ${old.code}. 이어서 하거나 여기까지로 끝낼 수 있어요.</p></div><button class="btn pri" id="re">이어 하기</button></div>` : ''}
-    <div class="modes"><button class="mode pri" id="du"><b>대결 열기</b>전자칠판에서 두 편이 퀴즈 줄다리기를 해요</button><button class="mode pri" id="ra"><b>랭킹전 열기</b>접속 번호를 띄우고, 시작을 누르면 모두 함께 풀어요</button><button class="mode" id="rec"><b>학생 기록 보기</b>학생별 레벨, 자주 틀린 말, 지난 결과를 봐요</button><button class="mode" id="ros"><b>명단</b>엑셀로 올리거나 직접 적어요. 비번도 초기화해요</button><button class="mode" id="set"><b>설정</b>설치 점검, 백업, 새 학년도</button></div>
-    ${S.roster.length ? '' : '<p class="warn" style="margin-top:20px">아직 명단이 없어요. <b>명단</b>에서 먼저 넣어 주세요.</p>'}`;
+    ${S.view.html ? `<div class="row" style="margin-bottom:18px"><b>어느 반을 볼까요?</b>${S.view.html}</div>` : ''}<div class="modes"><button class="mode pri" id="du"><b>대결 열기</b>전자칠판에서 두 편이 퀴즈 줄다리기를 해요</button><button class="mode pri" id="ra"><b>랭킹전 열기</b>접속 번호를 띄우고, 시작을 누르면 모두 함께 풀어요</button><button class="mode" id="rec"><b>학생 기록 보기</b>학생별 레벨, 자주 틀린 말, 지난 결과를 봐요</button><button class="mode" id="ros"><b>명단</b>등록한 학생을 보고, 이름을 고치거나 비번을 초기화해요</button><button class="mode" id="set"><b>설정</b>설치 점검, 백업, 새 학년도</button></div>
+    ${S.roster.length ? '' : '<p class="warn" style="margin-top:20px">아직 등록한 학생이 없어요. 학생이 첫 화면에서 학년, 반, 번호와 이름을 넣고 들어오면 저절로 등록돼요.</p>'}`;
   $('#du').onclick = run(async () => { await refresh(); clean(); leave = duel(m, { exit: home, t: { roster: S.roster, spell: S.spell, hard: S.hard, save: saveDuel } }); });
   $('#ra').onclick = run(async () => { await refresh(); rankSetup(); });
   $('#rec').onclick = run(async () => { await refresh(); records(); });
+  onClass(m, run(async () => { await refresh(); home(); }));
   $('#ros').onclick = run(async () => { await refresh(); clean(); roster(m, S, { refresh, home }); });
   $('#set').onclick = () => { clean(); settings(m, S, { refresh, home, sweep }); };
   if (old) $('#re').onclick = run(async () => { await refresh(); resume(old); });
@@ -66,7 +67,6 @@ function rankSetup() {
   $('#bk').onclick = home;
   m.querySelectorAll('[data-s]').forEach(s => s.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { R[s.dataset.s] = s.dataset.s === 'range' ? b.dataset.v : +b.dataset.v; rankSetup(); }));
   $('#op').onclick = run(async () => {
-    if (!S.roster.length) return toast('명단을 먼저 넣어 주세요', true);
     $('#op').disabled = true;
     try {
       await sweep();
@@ -85,17 +85,24 @@ const resume = run(async P => {
   clean(); const ref = at.room(S.y, P.code), first = (await F.getDoc(ref)).data();
   if (!first || first.state === 'end') { await F.deleteDoc(at.rank(S.y)); toast('이미 끝난 랭킹전이에요'); return home(); }
   let state = first.state, i = first.i, ans = {}, closing = false, t0 = 0, dead = false; offs.push(() => { dead = true; });
-  const upd = d => F.updateDoc(ref, d), n = P.list.length, came = () => Object.keys(ans).filter(k => S.roster.some(p => p.key === k)), done = () => came().filter(k => ans[k].a?.['q' + i]).length;
+  const upd = d => F.updateDoc(ref, d), n = P.list.length, came = () => Object.keys(ans).filter(k => S.all.some(p => p.key === k)).sort(), done = () => came().filter(k => ans[k].a?.['q' + i]).length;
+  // 접속 번호를 띄운 뒤에 처음 등록한 학생이 들어오면 명단을 다시 읽음
+  let reading = false;
+  const fresh = async () => {
+    if (reading || Object.keys(ans).every(k => S.all.some(p => p.key === k))) return; reading = true;
+    try { S.all = (await F.getDocs(at.roster(S.y))).docs.map(d => ({ key: d.id, ...d.data() })); } catch (x) { console.error(x); }
+    reading = false; if (dead) return; state === 'wait' ? people() : count();
+  };
   document.body.classList.add('full');
   const frame = h => { m.className = ''; m.innerHTML = `<div class="board">${h}</div>`; };
   const quit = run(async () => { if (!await ask('여기까지로 순위를 낼까요?', { ok: '끝내고 순위 보기', no: '계속하기' })) return; clearInterval(tick); await finish(state === 'q' ? i : i + 1); });
   function lobby() {
-    frame(`<div class="lobby"><div><p style="font-size:26px;margin:0">접속 번호</p><p class="code">${P.code}</p><p style="font-size:20px">첫 화면 → 맞춤법 → <b>랭킹전</b>에서 이 번호를 적어요.</p><div class="row" style="margin-top:18px"><button class="btn pri" id="go" style="font-size:28px;min-height:76px;padding:10px 60px">시작</button><button class="btn" id="cc">취소</button></div></div><div><h2 id="cn"></h2><div class="come" id="cl"></div></div></div>`);
+    frame(`<div class="lobby"><div><p style="font-size:26px;margin:0">접속 번호</p><p class="code">${P.code}</p><p style="font-size:20px">맞춤법 앱 → <b>랭킹전</b>에서 이 번호를 적어요.</p><div class="row" style="margin-top:18px"><button class="btn pri" id="go" style="font-size:28px;min-height:76px;padding:10px 60px">시작</button><button class="btn" id="cc">취소</button></div></div><div><h2 id="cn"></h2><div class="come" id="cl"></div></div></div>`);
     $('#cc').onclick = run(async () => { if (!await ask('랭킹전을 취소할까요?', { ok: '취소하기', no: '계속하기' })) return; clean(); await F.deleteDoc(at.rank(S.y)); await sweep(); home(); });
     $('#go').onclick = run(async () => { if (!came().length) return toast('아직 들어온 학생이 없어요', true); $('#go').disabled = true; try { await go(0); } catch (x) { if ($('#go')) $('#go').disabled = false; throw x; } });
     people();
   }
-  const people = () => { if (!$('#cl')) return; const L = came(); $('#cn').textContent = `${S.roster.length}명 중 ${L.length}명 들어왔어요`; $('#cl').innerHTML = L.map(k => `<span>${esc(nameOf(k))}</span>`).join(''); };
+  const people = () => { if (!$('#cl')) return; const L = came(); $('#cn').textContent = `${L.length}명 들어왔어요`; $('#cl').innerHTML = L.map(k => `<span>${esc(nameOf(k))}</span>`).join(''); };
   async function go(k) { const d = P.list[k]; await upd({ state: 'q', i: k, q: d }); state = 'q'; i = k; closing = false; question(); }
   function question() {
     if (dead) return; const d = P.list[i]; t0 = performance.now();
@@ -146,7 +153,7 @@ const resume = run(async P => {
     });
     tick = setTimeout(step, 900);
   }
-  await new Promise((res, rej) => { let one = false; offs.push(F.onSnapshot(at.roomAnss(S.y, P.code), r => { ans = Object.fromEntries(r.docs.map(d => [d.id, d.data()])); if (!one) { one = true; res(); } else if (state === 'wait') people(); else count(); }, x => { toast(errMsg(x), true); rej(x); })); });
+  await new Promise((res, rej) => { let one = false; offs.push(F.onSnapshot(at.roomAnss(S.y, P.code), r => { ans = Object.fromEntries(r.docs.map(d => [d.id, d.data()])); fresh(); if (!one) { one = true; res(); } else if (state === 'wait') people(); else count(); }, x => { toast(errMsg(x), true); rej(x); })); });
   state === 'wait' ? lobby() : state === 'q' ? question() : state === 'show' ? show() : await finish(i + 1);
 });
 const table = G => `<div class="tw"><table><thead><tr><th>순위</th><th>이름</th><th>맞힌 개수</th></tr></thead><tbody>${G.rows.map(r => `<tr><td class="n">${r.rank}등</td><td>${esc(r.name)}${G.grow === r.key ? ' (성장상)' : ''}</td><td class="n">${r.ok}/${G.n}</td></tr>`).join('')}</tbody></table></div>`;
@@ -156,11 +163,12 @@ let tab = 'stu';
 function records() {
   clean(); const L = S.roster.map(p => { const d = S.spell[p.key] || {}, w = Object.entries(d.w || {}); return { ...p, d, lv: Object.keys(d.lv || {}).length, pct: d.n ? Math.round(d.ok / d.n * 100) : null, bad: w.filter(x => x[1].v === 1).sort((a, b) => b[1].x - a[1].x).map(x => +x[0]) }; });
   const TB = [['stu', '학생별'], ['cls', '우리 반'], ['gam', '지난 결과']], max = S.miss[0]?.[1] || 1;
-  m.innerHTML = `<div class="row" style="margin-bottom:14px"><h1 class="grow">학생 기록</h1><button class="btn sm" id="bk">돌아가기</button></div><div class="row" style="margin-bottom:20px">${TB.map(([k, n]) => `<button class="btn sm ${tab === k ? 'on' : ''}" data-t="${k}">${n}</button>`).join('')}</div><div id="b"></div>`;
+  m.innerHTML = `<div class="row" style="margin-bottom:14px"><h1 class="grow">학생 기록</h1>${S.view.html}<button class="btn sm" id="bk">돌아가기</button></div><div class="row" style="margin-bottom:20px">${TB.map(([k, n]) => `<button class="btn sm ${tab === k ? 'on' : ''}" data-t="${k}">${n}</button>`).join('')}</div><div id="b"></div>`;
+  onClass(m, run(async () => { await refresh(); records(); }));
   $('#bk').onclick = home; m.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; records(); });
   const b = $('#b');
   if (tab === 'stu') {
-    b.innerHTML = L.length ? `<div class="tw"><table><thead><tr><th>이름</th><th>통과한 레벨</th><th>맞힌 비율</th><th>자주 틀리는 말</th><th>마지막</th></tr></thead><tbody>${L.map(p => `<tr><td><button class="btn sm" data-p="${p.key}">${esc(p.name)}</button></td><td class="n">${p.lv}/${LV}</td><td class="n">${p.pct == null ? '-' : p.pct + '%'}</td><td>${p.bad.slice(0, 3).map(i => esc(W[i].t)).join(', ') || '-'}</td><td class="n">${day(p.d.at) || '아직'}</td></tr>`).join('')}</tbody></table></div>` : '<p>명단이 비어 있어요.</p>';
+    b.innerHTML = L.length ? `<div class="tw"><table><thead><tr><th>이름</th><th>통과한 레벨</th><th>맞힌 비율</th><th>자주 틀리는 말</th><th>마지막</th></tr></thead><tbody>${L.map(p => `<tr><td><button class="btn sm" data-p="${p.key}">${S.view.cur ? '' : `${p.g}-${p.c} `}${p.n}번 ${esc(p.name)}</button></td><td class="n">${p.lv}/${LV}</td><td class="n">${p.pct == null ? '-' : p.pct + '%'}</td><td>${p.bad.slice(0, 3).map(i => esc(W[i].t)).join(', ') || '-'}</td><td class="n">${day(p.d.at) || '아직'}</td></tr>`).join('')}</tbody></table></div>` : '<p>아직 등록한 학생이 없어요.</p>';
     b.querySelectorAll('[data-p]').forEach(x => x.onclick = () => one(L.find(p => p.key === x.dataset.p)));
   }
   if (tab === 'cls') b.innerHTML = S.miss.length ? `<p>반 전체가 틀린 횟수예요. 여기에 있는 말로 대결과 랭킹전을 열 수 있어요.</p>${S.miss.slice(0, 20).map(([i, n]) => `<div class="barrow"><b>${esc(W[i].t)}</b><div class="meter"><i style="width:${n / max * 100}%"></i></div><span>${n}번</span></div>`).join('')}` : '<p>아직 기록이 없어요. 학생들이 퀴즈를 풀면 여기에 나와요.</p>';
