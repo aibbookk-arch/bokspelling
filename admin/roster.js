@@ -1,5 +1,5 @@
 // 선생님 화면: 명단(학생이 스스로 등록)과 설정(백업, 새 학년도, 지우기, 설치 점검)
-import { $, esc, A, F, db, at, firebaseConfig, initializeApp, keyOf, mailOf, passOf, toast, ask, askText, errMsg, onClass } from '../shared/app.js?v=3';
+import { $, esc, A, F, db, at, firebaseConfig, initializeApp, keyOf, mailOf, passOf, toast, ask, askText, errMsg, onClass } from '../shared/app.js?v=4';
 const run = fn => async (...a) => { try { await fn(...a); } catch (x) { console.error(x); toast(errMsg(x), true); } };
 const INTRO = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8'];
 
@@ -46,7 +46,7 @@ export function settings(m, S, { refresh, home, sweep }) {
     const n = String(+S.y + 1); if (!await ask(`${n}학년도를 만들까요?\n학생이 새로 등록해야 하고, 선생님 소개 앱의 ${S.y}학년도 글쓰기도 닫혀요. 지난 기록은 지워지지 않아요.`, { ok: '만들기' })) return;
     if ((await F.getDoc(at.year(n))).exists()) return toast(`${n}학년도가 이미 있어요`, true);
     const old = (await F.getDoc(at.year(S.y))).data(), bt = F.writeBatch(db);
-    bt.set(at.year(n), { ...old, year: n, open: false, showAnswers: false, showNames: false }); bt.update(at.year(S.y), { open: false }); bt.set(at.now(), { year: n, schema: 1 }); await bt.commit();
+    bt.set(at.year(n), { ...old, year: n, closed: false, showAnswers: false, showNames: false }); bt.update(at.year(S.y), { closed: true }); bt.set(at.now(), { year: n, schema: 1 }); await bt.commit();
     toast(`${n}학년도를 만들었어요`); setTimeout(() => location.reload(), 900);
   });
   $('#rm').onclick = run(async () => {
@@ -69,7 +69,7 @@ async function check() {
   const D = p => F.doc(d2, p);
   try {
     const bt = F.writeBatch(db);
-    bt.set(at.year(y), { year: y, className: '점검', questions: [], notice: '', min: 20, open: false, showAnswers: false, showNames: false, schema: 1 });
+    bt.set(at.year(y), { year: y, className: '점검', questions: [], notice: '', min: 20, showAnswers: false, showNames: false, schema: 1 });
     bt.set(at.slot(y, k2), { gen: 0, joined: true }); bt.set(at.person(y, k2), who(2));
     await bt.commit();
     await can('학생이 비번을 정하고 들어온다', () => A.createUserWithEmailAndPassword(au, mailOf(k1, y, gen), passOf('1234')));
@@ -78,7 +78,7 @@ async function check() {
     await cannot('등록한 이름을 학생이 바꾸지 못한다', () => F.updateDoc(D(`years/${y}/roster/${k1}`), { name: '다른이름' }));
     await cannot('다른 학생의 이름은 못 본다', () => F.getDoc(D(`years/${y}/roster/${k2}`)));
     await cannot('학생은 명단을 한꺼번에 못 본다', () => F.getDocs(F.collection(d2, `years/${y}/roster`)));
-    await cannot('학생은 설정을 못 바꾼다', () => F.updateDoc(D(`years/${y}`), { open: true }));
+    await cannot('학생은 설정을 못 바꾼다', () => F.updateDoc(D(`years/${y}`), { closed: true }));
     const sp = k => D(`years/${y}/spelling/${k}`), an = k => D(`years/${y}/rooms/1111/ans/${k}`), room = d => F.setDoc(at.room(y, '1111'), { id: '1', state: 'wait', i: -1, n: 2, sec: 20, q: null, ...d });
     await F.setDoc(at.spell(y, k2), { cards: 0 }); await F.setDoc(at.game(y, '1'), { kind: 'rank' }); await room({});
     await can('맞춤법 기록을 저장하고 읽는다', async () => { await F.setDoc(sp(k1), { lv: { 1: 9 }, w: {}, t: {}, boss: {}, n: 10, ok: 9, v10: 0, start: 0, cards: F.increment(1), at: F.serverTimestamp() }, { merge: true }); await F.getDoc(sp(k1)); });

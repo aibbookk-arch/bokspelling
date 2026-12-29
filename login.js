@@ -1,7 +1,7 @@
 // 첫 화면: 학생은 학년, 반, 번호로, 선생님은 구글로 들어감
-import { $, ready, local } from './shared/app.js?v=3';
-import { loginForm } from './shared/login.js?v=3';
-import { villain } from './core.js?v=3';
+import { $, ready, local } from './shared/app.js?v=4';
+import { loginForm } from './shared/login.js?v=4';
+import { villain } from './core.js?v=4';
 export function gate(top, m, done) {
   top.innerHTML = `<div class="top first"><div><div class="grow"><h1>맞춤법 빌런 잡기</h1><p>헷갈리는 말 80개를 잡아 봐요.</p><div id="login"></div></div>${villain(0)}</div></div>`;
   m.innerHTML = '<div class="row"><p class="grow" style="margin:0">등록하지 않고 해 볼 수도 있어요. 기록은 이 기기에만 남아요.</p><button class="btn" id="try">그냥 해 보기</button></div>';

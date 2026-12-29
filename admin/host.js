@@ -1,8 +1,8 @@
 // 맞춤법 선생님 화면: 대결 열기, 랭킹전 열기, 학생 기록
-import { $, esc, A, F, auth, db, at, ready, whenAuth, toast, ask, errMsg, classView, onClass } from '../shared/app.js?v=3';
-import { W, T, RANGE, LV, gamePool, markUsed, isGap, Q, grade, tokens, TITLE, blankHTML, optText, opts, fbHTML, missHTML, wordsOf } from '../core.js?v=3';
-import { duel } from '../duel.js?v=3';
-import { roster, settings } from './roster.js?v=3';
+import { $, esc, A, F, auth, db, at, ready, whenAuth, toast, ask, errMsg, classView, onClass } from '../shared/app.js?v=4';
+import { W, T, RANGE, LV, gamePool, markUsed, isGap, Q, grade, tokens, TITLE, blankHTML, optText, opts, fbHTML, missHTML, wordsOf } from '../core.js?v=4';
+import { duel } from '../duel.js?v=4';
+import { roster, settings } from './roster.js?v=4';
 const m = $('#m'), S = { all: [], roster: [], slots: {}, view: { cur: '', html: '' }, spell: {}, games: [], hard: [] };
 const run = fn => async (...a) => { try { await fn(...a); } catch (x) { console.error(x); toast(errMsg(x), true); } };
 let leave = null, offs = [], tick = null;
