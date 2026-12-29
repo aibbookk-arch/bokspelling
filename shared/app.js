@@ -5,7 +5,7 @@ import * as A from '../lib/firebase-auth.js';
 import * as F from '../lib/firebase-firestore.js';
 export { A, F, firebaseConfig, initializeApp };
 
-export const VERSION = 6;
+export const VERSION = 7;
 export const ready = !!firebaseConfig.apiKey;
 export const $ = (s, r = document) => r.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -21,11 +21,10 @@ export { auth, db };
 
 /* ---------- 저장 위치 ---------- */
 export const at = {
-  now: () => F.doc(db, 'settings/now'),
   admin: () => F.doc(db, 'settings/admin'),
-  owner: () => F.doc(db, 'settings/owner'),                 // 선생님 아이디. 선생님만 읽음
-  teacher: id => F.doc(db, `teachers/${id}`),               // 아이디로 로그인할 때 찾아보는 곳
-  db: () => db,
+  invite: () => F.doc(db, 'settings/invite'),               // 선생님 초대 코드. 전체 관리자만
+  door: y => F.doc(db, `teachers/${y}`),                    // 방 문패: 학년도, 학년, 반과 선생님 로그인 연결. 이름은 없음
+  // 아래의 y는 방 코드(숫자 6자리). 방 하나가 한 학년도, 한 선생님의 반
   year: y => F.doc(db, `years/${y}`),
   roster: y => F.collection(db, `years/${y}/roster`),
   person: (y, k) => F.doc(db, `years/${y}/roster/${k}`),
@@ -63,10 +62,16 @@ export const onClass = (box, fn) => { const s = $('[data-cls]', box); if (s) s.o
 export const mailOf = (key, y, gen) => `${key}-${y}-${gen}@bokclass.app`;
 export const passOf = pin => `${pin}-bokclass`;
 export function me() {                       // 지금 로그인한 학생
-  const m = /^([0-9a-f]{20})-(\d{4})-(\d+)@bokclass\.app$/.exec(auth?.currentUser?.email || '');
-  return m && { key: m[1], year: m[2], gen: +m[3] };
+  const m = /^([0-9a-f]{20})-(\d{6})-(\d+)@bokclass\.app$/.exec(auth?.currentUser?.email || '');
+  return m && { key: m[1], year: m[2], gen: +m[3] };             // year는 방 코드
 }
 export const whenAuth = () => new Promise(r => { const off = A.onAuthStateChanged(auth, u => { off(); r(u); }); });
+
+/* ---------- 방 코드와 학생 입장 주소 ---------- */
+export const isCode = v => /^\d{6}$/.test(v || '');
+export const showCode = v => `${v.slice(0, 3)} ${v.slice(3)}`;
+export const appURL = path => new URL('../' + path, import.meta.url).href.split('?v=')[0];
+export const joinURL = code => appURL(`?r=${code}`);
 
 /* ---------- 기기에 임시 저장 ---------- */
 export const local = {

@@ -37,3 +37,5 @@ body.full .bar{display:none}body.full main{max-width:none;padding:0}
 .first{padding:44px 0 40px}.first .vil{width:min(30%,270px);align-self:center}.first .card{border-color:var(--ink);max-width:440px;margin-top:18px}
 .who{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:480px;margin-top:14px}.who a{border:2px solid var(--ink);border-radius:18px;background:#fff;color:var(--ink);text-decoration:none;padding:26px 14px;text-align:center;font-size:15px;line-height:1.5}.who a b{display:block;font:400 34px/1.2 'Do Hyeon','Noto Sans KR',sans-serif;margin-bottom:6px}.who a:hover{background:var(--soft)}.who .stu{background:var(--b);border-color:var(--b);color:#fff}.who .stu:hover{background:#173f95}
 @media(max-width:760px){.first{padding:28px 0}.first .vil{display:none}}
+
+.today{margin-top:16px;font-size:24px;padding:14px 28px;flex-direction:column;gap:2px;align-items:flex-start}.today small{font-size:14px;font-weight:400}

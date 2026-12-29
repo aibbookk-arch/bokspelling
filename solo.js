@@ -1,9 +1,10 @@
 // 학생 화면: 혼자 학습, 랭킹전 들어가기, 대결 해 보기
-import { $, esc, A, F, auth, at, ready, me, whenAuth, local, toast, ask, errMsg } from './shared/app.js?v=6';
-import { W, T, Q, STAGE, LV, wordsOf, shuffle, today, isGap, askQ, fbHTML, grade, typedOk, exHTML, villain } from './core.js?v=6';
-import { joinRank } from './rank.js?v=6';
-import { duel } from './duel.js?v=6';
-import { gate } from './login.js?v=6';
+import { $, esc, A, F, auth, at, ready, me, whenAuth, local, toast, ask, errMsg } from './shared/app.js?v=7';
+import { W, T, Q, STAGE, LV, wordsOf, shuffle, today, isGap, askQ, fbHTML, grade, typedOk, exHTML, villain } from './core.js?v=7';
+import { joinRank } from './rank.js?v=7';
+import { duel } from './duel.js?v=7';
+import { gate } from './login.js?v=7';
+import { urlCode } from './shared/login.js?v=7';
 const m = $('#m'), top = $('#top');
 let who = null, ref = null, name = '', S = null, delta = 0, key = 'spell:guest', busy = false;
 const fresh = () => ({ lv: {}, w: {}, t: {}, boss: {}, n: 0, ok: 0, v10: 0, start: 0 });
@@ -38,10 +39,9 @@ export const useCard = () => { if (cards() > 0) { S.cards = cards() - 1; delta--
   try {
     if (ready) {
       await whenAuth(); who = me();
-      const now = (await F.getDoc(at.now())).data();
-      if (who && now && who.year !== now.year) { await A.signOut(auth); who = null; }
+      if (auth.currentUser && (!who || (urlCode() && who.year !== urlCode()))) { await A.signOut(auth); who = null; }      // 다른 방 QR로 왔거나 예전 방식 계정이면 다시 로그인
     }
-    if (!who && (!local.get('spell:try') || location.hash === '#student')) return gate(top, m, () => location.reload());
+    if (!who && (!local.get('spell:try') || location.hash === '#student' || urlCode())) return gate(top, m, () => location.reload());
     if (who) { name = local.get('name') || ''; key = `spell:${who.year}:${who.key}`; ref = at.spell(who.year, who.key); }
     await load(); $('#who').textContent = name || '그냥 해 보기'; $('#out').hidden = false; if (!who) $('#out').textContent = '첫 화면';
     $('#out').onclick = async () => { if (who) { await A.signOut(auth); local.del('name'); } local.del('spell:try'); history.replaceState(null, '', './'); location.reload(); };
@@ -72,13 +72,24 @@ const level = () => { let l = 1; while (l <= LV && S.lv[l]) l++; return Math.min
 const got = () => Object.values(S.w).filter(x => x.v === 2).length;
 const vils = () => Object.keys(S.w).filter(i => S.w[i].v === 1).map(Number).sort((a, b) => S.w[b].x - S.w[a].x);
 const open = l => l === 1 || !!S.lv[l] || !!S.lv[l - 1] || l <= (S.start || 0);
+// 오늘 할 것 하나: 풀던 퀴즈 → 복습 → 첫 레벨 찾기 → 다음 레벨 → 빌런. auto에 적어 두면 혼자 학습 화면이 열리자마자 시작함
+let auto = '';
+function todo() {
+  const R = JSON.parse(local.get(key + ':quiz') || 'null'), D = due(), V = vils(), n = Object.keys(S.lv).length;
+  if (R) return ['풀던 퀴즈 이어 하기', '#res'];
+  if (D.length) return [`오늘의 복습 ${D.length}문제`, '#rev'];
+  if (!n && !S.start) return ['내 레벨 찾기 15문제', '#plc'];
+  if (n < LV && !S.lv[level()]) return [`${level()}레벨 도전하기`, `[data-l="${level()}"]`];
+  return V.length ? ['빌런 잡기 10문제', '#vil'] : null;
+}
 function home() {
-  const L = level(), all = Object.keys(S.lv).length;
-  top.innerHTML = `<div class="top"><div><div><h1>맞춤법 빌런 잡기</h1><p>${all >= LV ? '16레벨을 모두 통과했어요!' : `지금 <b>${L}레벨</b>이에요.`} 힌트 카드 <b>${cards()}장</b></p></div>${villain(wordsOf(L)[0])}</div></div>`;
-  m.innerHTML = `<div class="modes"><button class="mode pri" data-g="#solo"><b>혼자 학습</b>헷갈리는 말을 배우고 퀴즈를 풀어요. 힌트 카드도 모아요</button>
+  const L = level(), all = Object.keys(S.lv).length, go1 = todo();
+  top.innerHTML = `<div class="top"><div><div><h1>맞춤법 빌런 잡기</h1><p>${all >= LV ? '16레벨을 모두 통과했어요!' : `지금 <b>${L}레벨</b>이에요.`} 힌트 카드 <b>${cards()}장</b></p>${go1 ? `<button class="btn pri today" id="td"><small>오늘 할 것</small>${go1[0]}</button>` : ''}</div>${villain(wordsOf(L)[0])}</div></div>`;
+  m.innerHTML = `<div class="modes"><button class="mode ${go1 ? '' : 'pri'}" data-g="#solo"><b>혼자 학습</b>헷갈리는 말을 배우고 퀴즈를 풀어요. 힌트 카드도 모아요</button>
     <button class="mode" data-g="#duel"><b>대결</b>전자칠판에서 두 편이 퀴즈 줄다리기를 해요</button>
     <button class="mode" data-g="#rank"><b>랭킹전</b>선생님이 알려 준 접속 번호로 들어가요</button></div>
     ${who ? '' : `<p style="margin:22px 0 0" class="row"><span class="mut grow">지금은 그냥 해 보기예요. 기록이 이 기기에만 남아요.</span><a class="btn sm" href="#student" onclick="setTimeout(() => location.reload())">내 이름으로 들어가기</a></p>`}`;
+  if (go1) $('#td').onclick = () => { auto = go1[1]; go('#solo'); };
   m.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { if (b.dataset.g === '#rank' && !who) return toast('랭킹전은 내 이름으로 들어와야 할 수 있어요', true); go(b.dataset.g); });
 }
 
@@ -102,6 +113,7 @@ function solo() {
   if (D.length) $('#rev').onclick = () => quiz({ kind: 'review', list: D.map((w, i) => next(w, i)), i: 0, out: [] });
   if (V.length) $('#vil').onclick = () => quiz({ kind: 'vil', list: Array.from({ length: 10 }, (_, i) => next(V[i % V.length], i)), i: 0, out: [] });
   m.querySelectorAll('[data-l]').forEach(b => b.onclick = () => startLevel(+b.dataset.l));
+  const a = auto; auto = ''; if (a) $(a, m)?.click();
   m.querySelectorAll('[data-b]').forEach(b => b.onclick = () => boss(+b.dataset.b));
 }
 // 그 말의 문장을 차례로 꺼냄. 다 쓰면 가장 오래전에 푼 문장부터 다시 나옴

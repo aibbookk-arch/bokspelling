@@ -1,6 +1,6 @@
 // 랭킹전: 학생 크롬북 화면. 접속 번호로 들어와 선생님이 시작하기를 기다려요
-import { $, esc, F, at, local, toast, errMsg } from './shared/app.js?v=6';
-import { W, askQ, fbHTML, grade } from './core.js?v=6';
+import { $, esc, F, at, local, toast, errMsg } from './shared/app.js?v=7';
+import { W, askQ, fbHTML, grade } from './core.js?v=7';
 export function joinRank(box, { who, cards, useCard, study, learn, exit }) {
   let offs = [], tick, room = null, mine = null, code = '', M = null, shown = '', H = 0, t0 = 0;
   const LS = 'rank:' + who.key, keep = () => local.set(LS, JSON.stringify(M));
