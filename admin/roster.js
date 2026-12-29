@@ -1,5 +1,5 @@
 // 선생님 화면: 명단(학생이 스스로 등록)과 설정(백업, 새 학년도, 지우기, 설치 점검)
-import { $, esc, A, F, db, at, firebaseConfig, initializeApp, keyOf, mailOf, passOf, toast, ask, askText, errMsg, onClass } from '../shared/app.js?v=4';
+import { $, esc, A, F, db, at, firebaseConfig, initializeApp, keyOf, mailOf, passOf, toast, ask, askText, errMsg, onClass } from '../shared/app.js?v=5';
 const run = fn => async (...a) => { try { await fn(...a); } catch (x) { console.error(x); toast(errMsg(x), true); } };
 const INTRO = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8'];
 
@@ -8,7 +8,7 @@ export function roster(m, S, { refresh, home }) {
   const again = async () => { await refresh(); if ($('#rosterview')) show(); };
   function show() {
     m.innerHTML = `<div id="rosterview"><div class="row" style="margin-bottom:14px"><h1 class="grow">명단 ${S.roster.length}명</h1>${S.view.html}<button class="btn sm" id="rf">새로 보기</button><button class="btn sm" id="bk">돌아가기</button></div>
-      <p>학생이 첫 화면에서 학년, 반, 번호와 이름을 넣고 들어오면 여기에 저절로 등록돼요. '우리 선생님을 소개합니다' 앱과 같이 써요.</p>
+      <p>학생이 첫 화면에서 번호와 이름을 넣고 들어오면 여기에 저절로 등록돼요. '우리 선생님을 소개합니다' 앱과 같이 써요.</p>
       ${S.roster.map(p => `<div class="ros"><b>${S.view.cur ? '' : `${p.g}-${p.c} `}${p.n}번 ${esc(p.name)}</b><span class="mut">${S.slots[p.key]?.joined ? '' : '새 비번 기다리는 중'}</span><div class="row"><button class="btn sm" data-name="${p.key}">이름 고치기</button><button class="btn sm" data-reset="${p.key}" ${S.slots[p.key]?.joined ? '' : 'disabled'}>비번 초기화</button><button class="btn sm" data-del="${p.key}">빼기</button></div></div>`).join('') || '<p class="warn">아직 등록한 학생이 없어요. 첫 화면 주소를 학생에게 알려 주세요.</p>'}</div>`;
     $('#bk').onclick = home; $('#rf').onclick = run(again); onClass(m, run(again));
     const each = (k, fn) => m.querySelectorAll(`[data-${k}]`).forEach(b => b.onclick = run(() => fn(S.all.find(p => p.key === b.dataset[k]))));
@@ -46,7 +46,7 @@ export function settings(m, S, { refresh, home, sweep }) {
     const n = String(+S.y + 1); if (!await ask(`${n}학년도를 만들까요?\n학생이 새로 등록해야 하고, 선생님 소개 앱의 ${S.y}학년도 글쓰기도 닫혀요. 지난 기록은 지워지지 않아요.`, { ok: '만들기' })) return;
     if ((await F.getDoc(at.year(n))).exists()) return toast(`${n}학년도가 이미 있어요`, true);
     const old = (await F.getDoc(at.year(S.y))).data(), bt = F.writeBatch(db);
-    bt.set(at.year(n), { ...old, year: n, closed: false, showAnswers: false, showNames: false }); bt.update(at.year(S.y), { closed: true }); bt.set(at.now(), { year: n, schema: 1 }); await bt.commit();
+    bt.set(at.year(n), { ...old, year: n, closed: false, showAnswers: false, showNames: false }); bt.update(at.year(S.y), { closed: true }); bt.set(at.now(), { year: n, schema: 1, ...(old.g ? { g: old.g, c: old.c } : {}) }); await bt.commit();
     toast(`${n}학년도를 만들었어요`); setTimeout(() => location.reload(), 900);
   });
   $('#rm').onclick = run(async () => {

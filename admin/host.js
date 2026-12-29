@@ -1,8 +1,9 @@
 // 맞춤법 선생님 화면: 대결 열기, 랭킹전 열기, 학생 기록
-import { $, esc, A, F, auth, db, at, ready, whenAuth, toast, ask, errMsg, classView, onClass } from '../shared/app.js?v=4';
-import { W, T, RANGE, LV, gamePool, markUsed, isGap, Q, grade, tokens, TITLE, blankHTML, optText, opts, fbHTML, missHTML, wordsOf } from '../core.js?v=4';
-import { duel } from '../duel.js?v=4';
-import { roster, settings } from './roster.js?v=4';
+import { $, esc, A, F, auth, db, at, ready, whenAuth, toast, ask, errMsg, classView, onClass, local } from '../shared/app.js?v=5';
+import { W, T, RANGE, LV, gamePool, markUsed, isGap, Q, grade, tokens, TITLE, blankHTML, optText, opts, fbHTML, missHTML, wordsOf } from '../core.js?v=5';
+import { duel } from '../duel.js?v=5';
+import { teacherForm, whoAmI } from '../shared/tlogin.js?v=5';
+import { roster, settings } from './roster.js?v=5';
 const m = $('#m'), S = { all: [], roster: [], slots: {}, view: { cur: '', html: '' }, spell: {}, games: [], hard: [] };
 const run = fn => async (...a) => { try { await fn(...a); } catch (x) { console.error(x); toast(errMsg(x), true); } };
 let leave = null, offs = [], tick = null;
@@ -17,12 +18,12 @@ const day = t => { const d = t?.toDate ? t.toDate() : new Date(t || 0); return +
 })();
 const start = run(async () => {
   if (!auth.currentUser) {
-    m.innerHTML = '<h1>선생님만 들어올 수 있어요</h1><p style="margin:14px 0 20px">관리자로 정한 구글 계정으로 로그인해 주세요.</p><button class="btn pri" id="g">구글로 로그인</button>';
-    $('#g').onclick = run(async () => { await A.signInWithPopup(auth, new A.GoogleAuthProvider()); start(); }); return;
+    teacherForm(m, start); return;
   }
-  const a = (await F.getDoc(at.admin())).data(), now = (await F.getDoc(at.now())).data();
-  if (!a || !now) { m.innerHTML = '<h1>처음 준비가 필요해요</h1><p style="margin:14px 0">선생님 소개 앱의 선생님 화면에 한 번 들어가면 준비가 끝나요.</p><a class="btn pri" href="../../bokclass/admin/">선생님 소개 앱 열기</a>'; return; }
-  if (a.uid !== auth.currentUser.uid) { m.innerHTML = '<h1>관리자 계정이 아니에요</h1><p style="margin:14px 0 20px">처음에 정한 구글 계정으로 다시 로그인해 주세요.</p><button class="btn" id="o">로그아웃</button>'; $('#o').onclick = async () => { await A.signOut(auth); location.reload(); }; return; }
+  const who = await whoAmI(), now = who === 'ok' && (await F.getDoc(at.now())).data();
+  if (who === 'new' || (who === 'ok' && !now)) { m.innerHTML = '<h1>처음 준비가 필요해요</h1><p style="margin:14px 0">선생님 소개 앱의 선생님 화면에 한 번 들어가면 준비가 끝나요.</p><a class="btn pri" href="../../bokclass/admin/">선생님 소개 앱 열기</a>'; return; }
+  if (who === 'no') { await A.signOut(auth); teacherForm(m, start); return toast('선생님 계정이 아니거나 비번이 바뀌었어요. 다시 들어와 주세요.', true); }
+  if (now.g) local.set('cls', `${now.g}-${now.c}`);         // 선생님 소개 앱에서 정한 우리 반을 먼저 보여 줌
   S.y = now.year; $('#out').hidden = false; $('#out').onclick = async () => { await A.signOut(auth); location.href = '../'; }; await refresh(); home();
 });
 async function refresh() {

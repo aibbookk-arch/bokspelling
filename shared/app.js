@@ -5,7 +5,7 @@ import * as A from '../lib/firebase-auth.js';
 import * as F from '../lib/firebase-firestore.js';
 export { A, F, firebaseConfig, initializeApp };
 
-export const VERSION = 4;
+export const VERSION = 5;
 export const ready = !!firebaseConfig.apiKey;
 export const $ = (s, r = document) => r.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -23,6 +23,9 @@ export { auth, db };
 export const at = {
   now: () => F.doc(db, 'settings/now'),
   admin: () => F.doc(db, 'settings/admin'),
+  owner: () => F.doc(db, 'settings/owner'),                 // 선생님 아이디. 선생님만 읽음
+  teacher: id => F.doc(db, `teachers/${id}`),               // 아이디로 로그인할 때 찾아보는 곳
+  db: () => db,
   year: y => F.doc(db, `years/${y}`),
   roster: y => F.collection(db, `years/${y}/roster`),
   person: (y, k) => F.doc(db, `years/${y}/roster/${k}`),

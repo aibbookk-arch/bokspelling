@@ -1,20 +1,23 @@
 // 학생 들어오기: 학년, 반, 번호를 고르고 이름을 적음. 처음이면 비번을 만들고 선생님 명단에 저절로 등록됨
-import { $, esc, A, F, auth, at, keyOf, cleanName, mailOf, passOf, local, toast, errMsg } from './app.js?v=4';
+import { $, esc, A, F, auth, at, keyOf, cleanName, mailOf, passOf, local, toast, errMsg } from './app.js?v=5';
 const wrongPin = x => ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found'].includes(x.code);
 const stop = say => Object.assign(new Error(say), { say });
 export function loginForm(box, done) {
   let now, P = null; const old = (local.get('seat') || '').split('-');       // 학년과 반은 이 기기에 기억해 둠
   const sel = (id, label, max, unit, v) => `<div><label for="${id}">${label}</label><select id="${id}" required><option value="">고르기</option>${Array.from({ length: max }, (_, i) => `<option value="${i + 1}" ${String(i + 1) === String(v) ? 'selected' : ''}>${i + 1}${unit}</option>`).join('')}</select></div>`;
+  const clsOfNow = () => `${now?.g || ''}-${now?.c || ''}`;
   function seat() {
-    box.innerHTML = `<form class="card" id="f"><h2>나는 누구인가요?</h2><div class="seat">${sel('g', '학년', 6, '학년', P?.g || old[0])}${sel('c', '반', 10, '반', P?.c || old[1])}${sel('n', '번호', 30, '번', P?.n)}</div>
+    const my = now?.g && now?.c;                                             // 선생님이 우리 반을 정했으면 번호만 고름
+    box.innerHTML = `<form class="card" id="f"><h2>${my ? `${now.g}학년 ${now.c}반, 나는 누구인가요?` : '나는 누구인가요?'}</h2><div class="seat">${my ? '' : sel('g', '학년', 6, '학년', P?.g || old[0]) + sel('c', '반', 10, '반', P?.c || old[1])}${sel('n', '번호', 30, '번', P?.n)}</div>
       <label for="nm">이름</label><input id="nm" maxlength="20" required autocomplete="off" value="${esc(P?.name || '')}"><div class="row" style="margin-top:18px"><a class="btn" href="#">처음으로</a><button class="btn pri grow" id="next">다음</button></div></form>`;
     $('#f').onsubmit = async e => {
-      e.preventDefault(); const name = cleanName($('#nm').value), g = +$('#g').value, c = +$('#c').value, n = +$('#n').value, b = $('#next');
-      if (!g || !c || !n) return toast('학년, 반, 번호를 모두 골라 주세요', true);
+      e.preventDefault(); const name = cleanName($('#nm').value), g = my ? now.g : +$('#g').value, c = my ? now.c : +$('#c').value, n = +$('#n').value, b = $('#next');
+      if (!g || !c || !n) return toast(my ? '번호를 골라 주세요' : '학년, 반, 번호를 모두 골라 주세요', true);
       if (!/^[가-힣a-zA-Z]{2,20}$/.test(name)) return toast('이름을 바르게 적어 주세요', true);
       P = { g, c, n, name, key: keyOf(g, c, n) }; b.disabled = true;
       try {
-        now = (await F.getDoc(at.now())).data(); if (!now) throw stop('아직 준비 중이에요. 선생님께 말씀해 주세요.');
+        const was = clsOfNow(); now = (await F.getDoc(at.now())).data(); if (!now) throw stop('아직 준비 중이에요. 선생님께 말씀해 주세요.');
+        if (was !== clsOfNow()) { P = null; seat(); return toast('선생님이 반을 바꿨어요. 다시 골라 주세요.', true); }
         const s = (await F.getDoc(at.slot(now.year, P.key))).data(); P.slot = !!s; P.gen = s?.gen || 0; P.joined = !!s?.joined; pin();
       } catch (x) { toast(x.say || errMsg(x), true); } finally { b.disabled = false; }
     };
@@ -56,5 +59,6 @@ export function loginForm(box, done) {
     if (!r) await F.setDoc(me, { name: P.name, g: P.g, c: P.c, n: P.n, at: F.serverTimestamp() });
     else if (r.name !== P.name) throw stop(other);
   }
-  seat();
+  box.innerHTML = '<p>여는 중이에요…</p>';
+  F.getDoc(at.now()).then(d => { now = d.data(); }).catch(() => {}).finally(seat);
 }
