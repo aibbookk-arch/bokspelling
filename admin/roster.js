@@ -1,5 +1,5 @@
 // 선생님 화면: 명단(학생이 스스로 등록)과 설정(백업, 새 학년도, 지우기, 설치 점검)
-import { $, esc, A, F, db, at, firebaseConfig, initializeApp, keyOf, mailOf, passOf, toast, ask, askText, errMsg, onClass } from '../shared/app.js?v=5';
+import { $, esc, A, F, db, at, firebaseConfig, initializeApp, keyOf, mailOf, passOf, toast, ask, askText, errMsg, onClass } from '../shared/app.js?v=6';
 const run = fn => async (...a) => { try { await fn(...a); } catch (x) { console.error(x); toast(errMsg(x), true); } };
 const INTRO = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8'];
 

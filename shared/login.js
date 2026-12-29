@@ -1,5 +1,5 @@
 // 학생 들어오기: 학년, 반, 번호를 고르고 이름을 적음. 처음이면 비번을 만들고 선생님 명단에 저절로 등록됨
-import { $, esc, A, F, auth, at, keyOf, cleanName, mailOf, passOf, local, toast, errMsg } from './app.js?v=5';
+import { $, esc, A, F, auth, at, keyOf, cleanName, mailOf, passOf, local, toast, errMsg } from './app.js?v=6';
 const wrongPin = x => ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found'].includes(x.code);
 const stop = say => Object.assign(new Error(say), { say });
 export function loginForm(box, done) {

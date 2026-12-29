@@ -1,9 +1,9 @@
 // 학생 화면: 혼자 학습, 랭킹전 들어가기, 대결 해 보기
-import { $, esc, A, F, auth, at, ready, me, whenAuth, local, toast, ask, errMsg } from './shared/app.js?v=5';
-import { W, T, Q, STAGE, LV, wordsOf, shuffle, today, isGap, askQ, fbHTML, grade, typedOk, exHTML, villain } from './core.js?v=5';
-import { joinRank } from './rank.js?v=5';
-import { duel } from './duel.js?v=5';
-import { gate } from './login.js?v=5';
+import { $, esc, A, F, auth, at, ready, me, whenAuth, local, toast, ask, errMsg } from './shared/app.js?v=6';
+import { W, T, Q, STAGE, LV, wordsOf, shuffle, today, isGap, askQ, fbHTML, grade, typedOk, exHTML, villain } from './core.js?v=6';
+import { joinRank } from './rank.js?v=6';
+import { duel } from './duel.js?v=6';
+import { gate } from './login.js?v=6';
 const m = $('#m'), top = $('#top');
 let who = null, ref = null, name = '', S = null, delta = 0, key = 'spell:guest', busy = false;
 const fresh = () => ({ lv: {}, w: {}, t: {}, boss: {}, n: 0, ok: 0, v10: 0, start: 0 });

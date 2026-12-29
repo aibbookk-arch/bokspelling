@@ -1,9 +1,9 @@
 // 맞춤법 선생님 화면: 대결 열기, 랭킹전 열기, 학생 기록
-import { $, esc, A, F, auth, db, at, ready, whenAuth, toast, ask, errMsg, classView, onClass, local } from '../shared/app.js?v=5';
-import { W, T, RANGE, LV, gamePool, markUsed, isGap, Q, grade, tokens, TITLE, blankHTML, optText, opts, fbHTML, missHTML, wordsOf } from '../core.js?v=5';
-import { duel } from '../duel.js?v=5';
-import { teacherForm, whoAmI } from '../shared/tlogin.js?v=5';
-import { roster, settings } from './roster.js?v=5';
+import { $, esc, A, F, auth, db, at, ready, whenAuth, toast, ask, errMsg, classView, onClass, local } from '../shared/app.js?v=6';
+import { W, T, RANGE, LV, gamePool, markUsed, isGap, Q, grade, tokens, TITLE, blankHTML, optText, opts, fbHTML, missHTML, wordsOf } from '../core.js?v=6';
+import { duel } from '../duel.js?v=6';
+import { teacherForm, whoAmI } from '../shared/tlogin.js?v=6';
+import { roster, settings } from './roster.js?v=6';
 const m = $('#m'), S = { all: [], roster: [], slots: {}, view: { cur: '', html: '' }, spell: {}, games: [], hard: [] };
 const run = fn => async (...a) => { try { await fn(...a); } catch (x) { console.error(x); toast(errMsg(x), true); } };
 let leave = null, offs = [], tick = null;
@@ -22,7 +22,7 @@ const start = run(async () => {
   }
   const who = await whoAmI(), now = who === 'ok' && (await F.getDoc(at.now())).data();
   if (who === 'new' || (who === 'ok' && !now)) { m.innerHTML = '<h1>처음 준비가 필요해요</h1><p style="margin:14px 0">선생님 소개 앱의 선생님 화면에 한 번 들어가면 준비가 끝나요.</p><a class="btn pri" href="../../bokclass/admin/">선생님 소개 앱 열기</a>'; return; }
-  if (who === 'no') { await A.signOut(auth); teacherForm(m, start); return toast('선생님 계정이 아니거나 비번이 바뀌었어요. 다시 들어와 주세요.', true); }
+  if (who === 'no') { await A.signOut(auth); teacherForm(m, start); return toast('선생님 계정이 아니거나 암호가 바뀌었어요. 다시 들어와 주세요.', true); }
   if (now.g) local.set('cls', `${now.g}-${now.c}`);         // 선생님 소개 앱에서 정한 우리 반을 먼저 보여 줌
   S.y = now.year; $('#out').hidden = false; $('#out').onclick = async () => { await A.signOut(auth); location.href = '../'; }; await refresh(); home();
 });
