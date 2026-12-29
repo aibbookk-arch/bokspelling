@@ -1,10 +1,10 @@
 // 맞춤법 선생님 화면: 대결 열기, 랭킹전 열기, 학생 기록
-import { $, esc, A, F, auth, db, at, ready, whenAuth, toast, ask, errMsg, classView, onClass, local } from '../shared/app.js?v=7';
-import { W, T, RANGE, LV, gamePool, markUsed, isGap, Q, grade, tokens, TITLE, blankHTML, optText, opts, fbHTML, missHTML, wordsOf } from '../core.js?v=7';
-import { duel } from '../duel.js?v=7';
-import { teacherForm, whoAmI } from '../shared/tlogin.js?v=7';
-import { doorHTML, bindDoor } from '../shared/door.js?v=7';
-import { roster, settings } from './roster.js?v=7';
+import { $, esc, A, F, auth, db, at, ready, whenAuth, toast, ask, errMsg, classView, onClass, local } from '../shared/app.js?v=8';
+import { W, T, RANGE, LV, gamePool, markUsed, isGap, Q, grade, tokens, TITLE, blankHTML, optText, opts, fbHTML, missHTML, wordsOf } from '../core.js?v=8';
+import { duel } from '../duel.js?v=8';
+import { teacherForm, whoAmI } from '../shared/tlogin.js?v=8';
+import { doorHTML, bindDoor } from '../shared/door.js?v=8';
+import { roster, settings } from './roster.js?v=8';
 const m = $('#m'), S = { all: [], roster: [], slots: {}, view: { cur: '', html: '' }, spell: {}, games: [], hard: [] };
 const run = fn => async (...a) => { try { await fn(...a); } catch (x) { console.error(x); toast(errMsg(x), true); } };
 let leave = null, offs = [], tick = null;
@@ -42,8 +42,9 @@ async function refresh() {
 const home = run(async () => {
   clean(); const old = (await F.getDoc(at.rank(S.y))).data();
   m.innerHTML = `${old ? `<div class="card now"><div class="grow"><h2>하던 랭킹전이 있어요</h2><p>접속 번호 ${old.code}. 이어서 하거나 여기까지로 끝낼 수 있어요.</p></div><button class="btn pri" id="re">이어 하기</button></div>` : ''}
-    ${S.view.html ? `<div class="row" style="margin-bottom:18px"><b>어느 반을 볼까요?</b>${S.view.html}</div>` : ''}<div class="modes"><button class="mode pri" id="du"><b>대결 열기</b>전자칠판에서 두 편이 퀴즈 줄다리기를 해요</button><button class="mode pri" id="ra"><b>랭킹전 열기</b>접속 번호를 띄우고, 시작을 누르면 모두 함께 풀어요</button><button class="mode" id="dr"><b>학생 입장</b>방 코드와 QR을 크게 띄워요</button><button class="mode" id="rec"><b>학생 기록 보기</b>학생별 레벨, 자주 틀린 말, 지난 결과를 봐요</button><button class="mode" id="ros"><b>명단</b>등록한 학생을 보고, 이름을 고치거나 비번을 초기화해요</button><button class="mode" id="set"><b>설정</b>백업, 기록 지우기</button></div>
-    ${S.roster.length ? '' : '<p class="warn" style="margin-top:20px">아직 등록한 학생이 없어요. 학생 입장에서 방 코드나 QR을 보여 주면 학생이 들어오면서 저절로 등록돼요.</p>'}`;
+    ${S.view.html ? `<div class="row" style="margin-bottom:18px"><b>어느 반을 볼까요?</b>${S.view.html}</div>` : ''}<div class="modes"><button class="mode pri" id="du"><b>대결 열기</b>전자칠판에서 두 편이 퀴즈 줄다리기를 해요</button><button class="mode pri" id="ra"><b>랭킹전 열기</b>접속 번호를 띄우고, 시작을 누르면 모두 함께 풀어요</button><button class="mode" id="dr"><b>학생 입장</b>방 코드와 QR을 크게 띄워요</button><button class="mode" id="ros"><b>명단</b>등록한 학생을 보고, 이름을 고치거나 비번을 초기화해요</button></div>
+    ${S.roster.length ? '' : '<p class="warn" style="margin-top:20px">아직 등록한 학생이 없어요. 학생 입장에서 방 코드나 QR을 보여 주면 학생이 들어오면서 저절로 등록돼요.</p>'}
+    <details class="more"><summary>더 보기</summary><div class="modes"><button class="mode" id="rec"><b>학생 기록 보기</b>학생별 레벨, 자주 틀린 말, 지난 결과를 봐요</button><button class="mode" id="set"><b>설정</b>백업, 기록 지우기</button></div></details>`;
   if (S.roster.length) { const act = S.roster.map(p => S.spell[p.key]).filter(d => d?.n), n = act.reduce((a, d) => a + d.n, 0), ok = act.reduce((a, d) => a + (d.ok || 0), 0); $('.modes', m).insertAdjacentHTML('afterend', `<div class="card" style="margin-top:20px"><h2>우리 반 한눈에</h2><p style="margin:8px 0">${S.roster.length}명 중 <b>${act.length}명</b>이 혼자 학습을 했어요.${n ? ` 맞힌 비율은 <b>${Math.round(ok / n * 100)}%</b>예요.` : ''}</p>${S.miss.length ? `<p style="margin:0">가장 많이 틀린 말: ${S.miss.slice(0, 3).map(([i]) => `<b>${esc(W[i].t)}</b>`).join(', ')}</p>` : ''}</div>`); }
   $('#du').onclick = run(async () => { await refresh(); clean(); leave = duel(m, { exit: home, t: { roster: S.roster, spell: S.spell, hard: S.hard, save: saveDuel } }); });
   $('#ra').onclick = run(async () => { await refresh(); rankSetup(); });

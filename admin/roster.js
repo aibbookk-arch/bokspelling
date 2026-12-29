@@ -1,5 +1,5 @@
 // 선생님 화면: 명단(학생이 스스로 등록)과 설정(백업, 지우기). 방 만들기와 설치 점검은 선생님 소개 앱의 전체 관리자 화면에 있음
-import { $, esc, F, db, at, toast, ask, askText, errMsg, onClass } from '../shared/app.js?v=7';
+import { $, esc, F, db, at, toast, ask, askText, errMsg, onClass } from '../shared/app.js?v=8';
 const run = fn => async (...a) => { try { await fn(...a); } catch (x) { console.error(x); toast(errMsg(x), true); } };
 const INTRO = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8'];
 

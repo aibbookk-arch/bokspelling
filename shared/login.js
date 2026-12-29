@@ -1,5 +1,5 @@
 // 학생 들어오기: 방 코드(또는 QR) → 학년, 반, 번호 → 처음이면 이름과 새 비번, 다음부터는 비번만. 처음 들어오면 그 방 선생님 명단에 저절로 등록됨
-import { $, esc, A, F, auth, at, keyOf, cleanName, mailOf, passOf, local, toast, errMsg, isCode, showCode } from './app.js?v=7';
+import { $, esc, A, F, auth, at, keyOf, cleanName, mailOf, passOf, local, toast, errMsg, isCode, showCode } from './app.js?v=8';
 const wrongPin = x => ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found'].includes(x.code);
 const stop = say => Object.assign(new Error(say), { say });
 // QR이나 링크로 온 코드가 먼저, 없으면 이 기기에서 지난번에 쓴 코드

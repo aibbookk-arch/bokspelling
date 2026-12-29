@@ -1,6 +1,6 @@
 // 선생님 들어오기: 방 코드와 암호로 내 방에 들어가거나, 초대 코드로 방을 새로 만듦. 전체 관리자만 구글로 들어감
-import { $, esc, A, F, auth, db, at, firebaseConfig, initializeApp, toast, errMsg, ask, isCode, showCode, clsName, schoolYear, local, appURL } from './app.js?v=7';
-import { copy } from './door.js?v=7';
+import { $, esc, A, F, auth, db, at, firebaseConfig, initializeApp, toast, errMsg, ask, isCode, showCode, clsName, schoolYear, local, appURL } from './app.js?v=8';
+import { copy } from './door.js?v=8';
 const mailOfT = (code, n) => `t.${code}.${n}@bokclass.app`;
 const easy = v => /^(.)\1+$/.test(v) || '01234567890123456789'.includes(v) || '98765432109876543210'.includes(v);
 const rand = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
@@ -94,9 +94,9 @@ export async function bossView(m, start, roomOf, check) {
   const L = (await F.getDocs(F.collection(db, 'teachers'))).docs.map(d => ({ code: d.id, ...d.data() })).filter(r => isCode(r.code) && r.year).sort((a, b) => b.year - a.year || a.g - b.g || a.c - b.c), link = appURL(`admin/?invite=${inv}`);
   m.innerHTML = `<h1 style="margin-bottom:18px">전체 관리자</h1>
     <div class="card row"><div class="grow"><h2>내 방 만들기</h2><p style="margin:4px 0 0">우리 반에서 쓸 방을 만들어요. 다음부터는 구글 없이 방 코드와 암호로 들어가요.</p></div><button class="btn pri" id="mine">방 만들기</button></div>
-    <div class="card"><h2>다른 선생님 초대하기</h2><p style="margin:8px 0">초대 링크를 받은 선생님은 반과 암호만 정하면 자기 방이 생겨요. 초대 코드: <b>${esc(inv)}</b></p><div class="row"><button class="btn" id="cp">초대 링크 복사</button><button class="btn" id="re">초대 코드 바꾸기</button></div></div>
-    <div class="card"><h2>만들어진 방 ${L.length}개</h2><p class="mut" style="margin:6px 0 10px">학생 이름과 글은 여기에 나오지 않아요.</p>${L.map(r => `<div class="row" style="border-top:1px solid var(--line);padding:8px 0"><span class="grow"><b>${esc(r.year)}학년도 ${r.g}학년 ${r.c}반</b> <span class="mut">코드 ${showCode(r.code)}</span></span><button class="btn sm" data-pw="${r.code}">암호 다시 정하기</button></div>`).join('') || '<p>아직 없어요.</p>'}</div>
-    ${check ? '<div class="card"><h2>설치 점검</h2><p style="margin:8px 0 14px">시험용 방 두 개와 학생을 만들어 저장과 잠금이 제대로 되는지 확인하고, 끝나면 지워요.</p><button class="btn pri" id="ck">점검하기</button><div id="ckr" role="status"></div></div>' : ''}`;
+    ${check ? '<div class="card"><h2>설치 점검</h2><p style="margin:8px 0 14px">시험용 방 두 개와 학생을 만들어 저장과 잠금이 제대로 되는지 확인하고, 끝나면 지워요.</p><button class="btn pri" id="ck">점검하기</button><div id="ckr" role="status"></div></div>' : ''}
+    <details class="more"><summary>더 보기</summary><div class="card"><h2>다른 선생님 초대하기</h2><p style="margin:8px 0">초대 링크를 받은 선생님은 반과 암호만 정하면 자기 방이 생겨요. 초대 코드: <b>${esc(inv)}</b></p><div class="row"><button class="btn" id="cp">초대 링크 복사</button><button class="btn" id="re">초대 코드 바꾸기</button></div></div>
+    <div class="card"><h2>만들어진 방 ${L.length}개</h2><p class="mut" style="margin:6px 0 10px">학생 이름과 글은 여기에 나오지 않아요.</p>${L.map(r => `<div class="row" style="border-top:1px solid var(--line);padding:8px 0"><span class="grow"><b>${esc(r.year)}학년도 ${r.g}학년 ${r.c}반</b> <span class="mut">코드 ${showCode(r.code)}</span></span><button class="btn sm" data-pw="${r.code}">암호 다시 정하기</button></div>`).join('') || '<p>아직 없어요.</p>'}</div></details>`;
   $('#mine').onclick = () => makeForm(m, start, roomOf, inv);
   $('#cp').onclick = () => copy(link, '초대 링크를 복사했어요');
   $('#re').onclick = async () => { if (!await ask('초대 코드를 바꿀까요?\n전에 나눠 준 초대 링크로는 방을 만들 수 없게 돼요. 이미 만든 방은 그대로예요.', { ok: '바꾸기' })) return; try { await newInvite(); start(); } catch (x) { toast(errMsg(x), true); } };

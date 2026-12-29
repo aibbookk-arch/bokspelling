@@ -1,6 +1,6 @@
 // 학생 입장 안내: 방 코드, QR, 주소. 크게 보기는 전자칠판용
-import { $, esc, toast, showCode, joinURL } from './app.js?v=7';
-import qrcode from '../lib/qrcode.js?v=7';
+import { $, esc, toast, showCode, joinURL } from './app.js?v=8';
+import qrcode from '../lib/qrcode.js?v=8';
 export function qrSVG(text) {
   const q = qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(); let d = '';
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + 4} ${y + 4}h1v1h-1z`;
